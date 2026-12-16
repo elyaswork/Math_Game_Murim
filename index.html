@@ -1,0 +1,1653 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pendekar Angka - Legenda Kultivasi Murim</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --ink-dark: #090b10;
+            --parchment-light: #f3ead8;
+            --gold-murim: #d4af37;
+            --crimson-murim: #991b1b;
+            --jade-qi: #10b981;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--ink-dark);
+            color: var(--parchment-light);
+            overflow-x: hidden;
+            transition: background-color 0.8s ease;
+        }
+
+        body.boss-mode {
+            background-color: #160407;
+        }
+
+        .font-wuxia {
+            font-family: 'Cinzel Decorative', serif;
+        }
+
+        .font-serif-classic {
+            font-family: 'Cinzel Decorative', Georgia, serif;
+        }
+
+        /* Latar pegunungan Murim & partikel Qi */
+        .murim-bg {
+            background:
+                radial-gradient(circle at 50% 18%, rgba(212, 175, 55, 0.14), transparent 46%),
+                radial-gradient(circle at 15% 80%, rgba(16, 185, 129, 0.08), transparent 45%),
+                linear-gradient(180deg, #090d16 0%, #111827 52%, #090b10 100%);
+            transition: background 0.8s ease;
+        }
+
+        .boss-mode .murim-bg {
+            background:
+                radial-gradient(circle at 50% 16%, rgba(220, 38, 38, 0.28), transparent 48%),
+                radial-gradient(circle at 85% 75%, rgba(153, 27, 27, 0.18), transparent 45%),
+                linear-gradient(180deg, #1b0509 0%, #2c080f 52%, #110306 100%);
+        }
+
+        /* Panel bergaya gulungan perkamen & bingkai tinta Murim */
+        .parchment-panel {
+            background: linear-gradient(145deg, rgba(22, 26, 37, 0.94), rgba(11, 14, 21, 0.97));
+            border: 1.5px solid rgba(212, 175, 55, 0.36);
+            box-shadow: 0 14px 34px rgba(0, 0, 0, 0.65), inset 0 0 26px rgba(212, 175, 55, 0.06);
+            transition: border-color 0.5s ease, box-shadow 0.5s ease;
+        }
+
+        .boss-mode .parchment-panel {
+            border-color: rgba(239, 68, 68, 0.5);
+            box-shadow: 0 14px 38px rgba(127, 29, 29, 0.5), inset 0 0 28px rgba(220, 38, 38, 0.12);
+        }
+
+        .scroll-card {
+            background: linear-gradient(160deg, rgba(244, 236, 218, 0.97), rgba(224, 208, 176, 0.95));
+            color: #1c1917;
+            border: 2px solid #b45309;
+            box-shadow: 0 14px 32px rgba(0, 0, 0, 0.6), inset 0 0 24px rgba(180, 83, 9, 0.14);
+        }
+
+        /* Tombol pilihan jawaban */
+        .btn-choice {
+            background: linear-gradient(180deg, #1e2536 0%, #121622 100%);
+            border: 1.5px solid rgba(212, 175, 55, 0.32);
+            color: #f8f1e3;
+            transition: all 0.16s ease;
+        }
+
+        .btn-choice:hover:not(:disabled) {
+            transform: translateY(-2px);
+            border-color: #facc15;
+            background: linear-gradient(180deg, #29334a 0%, #181f2f 100%);
+            box-shadow: 0 8px 18px rgba(212, 175, 55, 0.22);
+        }
+
+        .btn-choice:active:not(:disabled) {
+            transform: translateY(0px) scale(0.98);
+        }
+
+        /* Animasi karakter, benturan, luka, dan pecahan bar */
+        @keyframes floatQi {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-7px); }
+        }
+
+        .anim-float {
+            animation: floatQi 3.2s ease-in-out infinite;
+        }
+
+        @keyframes lungeRight {
+            0% { transform: translateX(0) scale(1); }
+            45% { transform: translateX(36px) scale(1.08) rotate(3deg); }
+            100% { transform: translateX(0) scale(1); }
+        }
+
+        @keyframes lungeLeft {
+            0% { transform: translateX(0) scale(1); }
+            45% { transform: translateX(-36px) scale(1.08) rotate(-3deg); }
+            100% { transform: translateX(0) scale(1); }
+        }
+
+        .anim-lunge-right {
+            animation: lungeRight 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .anim-lunge-left {
+            animation: lungeLeft 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        @keyframes hurtShake {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); filter: brightness(1); }
+            20% { transform: translate(-8px, -2px) rotate(-2deg); filter: brightness(1.7) saturate(1.8); }
+            40% { transform: translate(8px, 2px) rotate(2deg); filter: brightness(0.85) hue-rotate(-15deg); }
+            60% { transform: translate(-6px, 1px) rotate(-1deg); }
+            80% { transform: translate(5px, -1px) rotate(1deg); }
+        }
+
+        .anim-hurt {
+            animation: hurtShake 0.42s ease-in-out;
+        }
+
+        @keyframes slashFlash {
+            0% { opacity: 0; transform: scale(0.5) rotate(-18deg); }
+            35% { opacity: 1; transform: scale(1.12) rotate(0deg); }
+            100% { opacity: 0; transform: scale(1.25) rotate(12deg); }
+        }
+
+        .anim-slash {
+            animation: slashFlash 0.45s ease-out forwards;
+        }
+
+        @keyframes barShatter {
+            0% { transform: scale(1); filter: brightness(2.4); }
+            40% { transform: scale(1.05); filter: brightness(1.6); }
+            100% { transform: scale(1); filter: brightness(1); }
+        }
+
+        .anim-bar-break {
+            animation: barShatter 0.48s ease-out;
+        }
+
+        @keyframes damageFlash {
+            0% { opacity: 0.65; }
+            100% { opacity: 0; }
+        }
+
+        .hurt-vignette-flash {
+            animation: damageFlash 0.45s ease-out forwards;
+        }
+
+        @keyframes bossAlertAnim {
+            0% { opacity: 0; transform: scale(0.75); }
+            18% { opacity: 1; transform: scale(1.05); }
+            82% { opacity: 1; transform: scale(1); }
+            100% { opacity: 0; transform: scale(1.08); }
+        }
+
+        .boss-alert-anim {
+            animation: bossAlertAnim 2.2s ease-in-out forwards;
+        }
+
+        /* Partikel Qi latar belakang */
+        .qi-particle {
+            position: fixed;
+            border-radius: 9999px;
+            pointer-events: none;
+            z-index: 0;
+            animation: riseParticle linear infinite;
+        }
+
+        @keyframes riseParticle {
+            0% { transform: translateY(105vh) translateX(0px) scale(0.6); opacity: 0; }
+            15% { opacity: 0.65; }
+            85% { opacity: 0.45; }
+            100% { transform: translateY(-10vh) translateX(24px) scale(1.1); opacity: 0; }
+        }
+
+        /* Scrollbar halus */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #0f172a; }
+        ::-webkit-scrollbar-thumb { background: #475569; border-radius: 9999px; }
+    </style>
+</head>
+<body id="mainBody" class="murim-bg min-h-screen relative selection:bg-amber-500/30 selection:text-amber-200">
+
+    <!-- Lapisan partikel Qi melayang -->
+    <div id="qiParticlesContainer" class="fixed inset-0 pointer-events-none z-0 overflow-hidden"></div>
+
+    <!-- Kilatan merah darah saat pemain terluka -->
+    <div id="hurtVignette" class="hidden fixed inset-0 z-40 pointer-events-none bg-[radial-gradient(circle,transparent_45%,rgba(220,38,38,0.78)_100%)]"></div>
+
+    <!-- Peringatan kemunculan Bos setiap 5 kemenangan -->
+    <div id="bossWarningOverlay" class="hidden fixed inset-0 z-50 pointer-events-none flex items-center justify-center bg-red-950/55 backdrop-blur-[2px]">
+        <div class="boss-alert-anim px-7 py-5 rounded-2xl border-2 border-amber-400 bg-gradient-to-b from-red-950 via-stone-950 to-black text-center shadow-2xl max-w-md mx-4">
+            <div class="text-xs uppercase tracking-[0.28em] text-red-400 font-extrabold mb-1">5 Kemenangan Tercapai • Peringatan Bos</div>
+            <div id="bossWarningName" class="font-wuxia text-xl sm:text-2xl text-amber-300 font-black">Raja Iblis Murim</div>
+            <div class="text-xs sm:text-sm text-rose-200 mt-2">Memiliki <span class="font-bold text-amber-300">3 Lapisan Bar Nyawa (x3)</span> • Lagu Pertempuran Bos Aktif!</div>
+        </div>
+    </div>
+
+    <!-- Kotak notifikasi / pesan pengganti alert() -->
+    <div id="toastMessage" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-5 py-2.5 rounded-xl bg-slate-900/95 border border-amber-400/70 text-amber-200 text-xs sm:text-sm font-semibold shadow-xl"></div>
+
+    <!-- Kontainer utama -->
+    <div class="relative z-10 max-w-5xl mx-auto px-3 sm:px-6 py-4 sm:py-6 min-h-screen flex flex-col justify-between">
+
+        <!-- HEADER ATAS: JUDUL & TOMBOL AUDIO / PANDUAN -->
+        <header class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-amber-500/25 to-red-900/40 border border-amber-400/50 flex items-center justify-center shadow-md">
+                    <svg class="w-6 h-6 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M14.5 3.5L20.5 9.5L9 21H3V15L14.5 3.5Z" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M12 6L18 12" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="font-wuxia text-base sm:text-xl font-black tracking-wide text-amber-300 leading-tight">
+                        Pendekar Angka
+                    </h1>
+                    <p class="text-[11px] sm:text-xs text-stone-300/85">Legenda Kultivasi Murim</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <button type="button" id="btnRealmGuide" class="px-3 py-2 rounded-xl bg-slate-900/85 hover:bg-slate-800 border border-amber-400/35 text-xs font-semibold text-amber-200 transition cursor-pointer">
+                    📜 Jenjang Kultivasi
+                </button>
+                <button type="button" id="btnToggleAudio" class="px-3 py-2 rounded-xl bg-slate-900/85 hover:bg-slate-800 border border-amber-400/35 text-xs font-semibold text-amber-200 transition flex items-center gap-1.5 cursor-pointer">
+                    <span id="audioIcon">🔊</span>
+                    <span id="audioLabel">Suara Aktif</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- LAYAR AWAL (START SCREEN) -->
+        <section id="startScreen" class="my-auto py-4">
+            <div class="parchment-panel rounded-3xl p-5 sm:p-8 max-w-3xl mx-auto">
+                <div class="text-center mb-6">
+                    <div class="inline-block px-3.5 py-1 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-300 text-[11px] font-bold uppercase tracking-widest mb-2">
+                        Dunia Persilatan Angka &amp; Qi
+                    </div>
+                    <h2 class="font-wuxia text-2xl sm:text-4xl font-black text-amber-300 drop-shadow">
+                        Legenda Kultivasi Murim
+                    </h2>
+                    <p class="text-xs sm:text-sm text-stone-300 mt-2 max-w-xl mx-auto leading-relaxed">
+                        Asah ketajaman ilmu hitung untuk melancarkan jurus pedang, menaklukkan Bot berbagai sekte, dan meruntuhkan <span class="text-amber-300 font-semibold">Bos 3 Bar Nyawa</span> setiap <span class="text-rose-300 font-semibold">5 kemenangan</span>.
+                    </p>
+                </div>
+
+                <!-- Pengaturan nama & tahap awal -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+                    <div>
+                        <label for="playerNameInput" class="block text-xs font-bold uppercase tracking-wider text-amber-300/90 mb-1.5">
+                            Nama Pendekar
+                        </label>
+                        <input id="playerNameInput" type="text" maxlength="20" placeholder="Contoh: Pendekar Ling"
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/80 border border-amber-400/35 text-sm text-stone-100 placeholder-stone-500 focus:outline-none focus:border-amber-400">
+                    </div>
+                    <div>
+                        <label for="startRealmSelect" class="block text-xs font-bold uppercase tracking-wider text-amber-300/90 mb-1.5">
+                            Tingkatan Kultivasi Awal
+                        </label>
+                        <select id="startRealmSelect"
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/80 border border-amber-400/35 text-sm text-stone-100 focus:outline-none focus:border-amber-400">
+                            <option value="0">1. Pemula Qi (+ / -)</option>
+                            <option value="1">2. Pendekar Inti (× / ÷)</option>
+                            <option value="2">3. Inti Emas (Campuran &amp; Negatif)</option>
+                            <option value="3">4. Jiwa Baru Lahir (Pangkat, Akar &amp; Aljabar)</option>
+                            <option value="4">5. Dewa Bela Diri (Tantangan Kilat)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Ringkasan mekanik utama -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6 text-xs">
+                    <div class="p-3.5 rounded-2xl bg-slate-950/70 border border-amber-400/20">
+                        <div class="font-bold text-amber-300 mb-1">🤖 Lawan Bot &amp; Bar Qi</div>
+                        <p class="text-stone-300/85 leading-relaxed">Setiap Bot memiliki bar Qi terisi otomatis. Jawab cepat sebelum Qi Bot penuh agar tidak terkena jurus balasan.</p>
+                    </div>
+                    <div class="p-3.5 rounded-2xl bg-slate-950/70 border border-rose-500/30">
+                        <div class="font-bold text-rose-300 mb-1">👹 Bos Tiap 5 Menang (x3 Bar)</div>
+                        <p class="text-stone-300/85 leading-relaxed">Menang 5 kali memunculkan Bos dengan 3 lapisan bar nyawa (Ungu → Merah → Hijau) dan lagu perang khusus.</p>
+                    </div>
+                    <div class="p-3.5 rounded-2xl bg-slate-950/70 border border-emerald-500/30">
+                        <div class="font-bold text-emerald-300 mb-1">☯️ Energi Yin-Yang</div>
+                        <p class="text-stone-300/85 leading-relaxed">Kumpulkan energi dari jawaban benar untuk memakai Pil Pemulih Qi (+HP) atau Jurus Pamungkas.</p>
+                    </div>
+                </div>
+
+                <button type="button" id="btnStartGame"
+                    class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-amber-600 via-amber-500 to-yellow-500 hover:from-amber-500 hover:to-yellow-400 text-slate-950 font-extrabold text-sm sm:text-base tracking-wide shadow-lg shadow-amber-500/20 transition transform hover:-translate-y-0.5 cursor-pointer">
+                    ⚔️ Mulai Kultivasi &amp; Duel Murim
+                </button>
+            </div>
+        </section>
+
+        <!-- LAYAR PERTARUNGAN UTAMA (BATTLE SCREEN) -->
+        <main id="battleScreen" class="hidden space-y-4">
+
+            <!-- Bilah status kultivasi, progres 5 kemenangan menuju bos, qi, & kombo -->
+            <div class="parchment-panel rounded-2xl p-3.5 sm:p-4">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span id="realmBadge" class="px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/45 text-amber-300 text-[11px] font-bold">
+                                Tahap 1 • Pemula Qi
+                            </span>
+                            <span class="text-xs text-stone-400">•</span>
+                            <span class="text-xs text-stone-300">Menang: <strong id="defeatedCount" class="text-amber-300">0</strong></span>
+                        </div>
+                        <p id="realmDesc" class="text-xs text-stone-300/85 mt-1">Melatih dasar penjumlahan dan pengurangan di lembah Murim.</p>
+                    </div>
+
+                    <!-- Indikator 5 langkah menuju Bos -->
+                    <div class="flex flex-col items-start sm:items-end gap-1.5">
+                        <span id="bossStageLabel" class="text-[11px] font-bold uppercase tracking-wider text-amber-300">
+                            Progres Bos: 1 / 5
+                        </span>
+                        <div id="stageDots" class="flex items-center gap-1.5"></div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 mt-3 pt-3 border-t border-amber-400/15 text-xs">
+                    <div class="px-3 py-2 rounded-xl bg-slate-950/65 border border-slate-800 flex items-center justify-between">
+                        <span class="text-stone-400">Energi Qi</span>
+                        <span id="qiText" class="font-mono font-bold text-emerald-300">0</span>
+                    </div>
+                    <div class="px-3 py-2 rounded-xl bg-slate-950/65 border border-slate-800 flex items-center justify-between">
+                        <span class="text-stone-400">Kombo Jurus</span>
+                        <span id="comboText" class="font-mono font-bold text-amber-300">0x</span>
+                    </div>
+                    <div class="col-span-2 sm:col-span-1 px-3 py-2 rounded-xl bg-slate-950/65 border border-slate-800 flex items-center justify-between">
+                        <span class="text-stone-400">Timer Qi Lawan</span>
+                        <span id="timerText" class="font-mono font-extrabold text-rose-300">16.0d</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Arena duel kartu & karakter SVG (pemain vs bot / bos 3 bar nyawa) -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-stretch">
+
+                <!-- Kartu pendekar pemain -->
+                <div id="playerCard" class="parchment-panel rounded-2xl p-4 sm:p-5 relative overflow-hidden flex flex-col justify-between transition-all">
+                    <!-- Efek tebasan saat pemain terkena luka -->
+                    <div id="playerSlashOverlay" class="hidden pointer-events-none absolute inset-0 z-20 flex items-center justify-center bg-red-600/15">
+                        <svg class="w-28 h-28 text-rose-400 drop-shadow-[0_0_12px_rgba(244,63,94,0.9)]" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="5">
+                            <path d="M18 82L82 18" stroke-linecap="round"/>
+                            <path d="M26 24L74 72" stroke-linecap="round" opacity="0.65"/>
+                        </svg>
+                    </div>
+
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <div>
+                                <div class="text-[11px] uppercase tracking-wider text-emerald-300 font-bold">Pendekar Anda</div>
+                                <h3 id="playerNameDisplay" class="font-wuxia text-base sm:text-lg font-bold text-amber-200">Pendekar Li</h3>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 text-xs font-mono font-bold">
+                                HP <span id="playerHpText">100/100</span>
+                            </span>
+                        </div>
+
+                        <!-- Bar HP Pemain + Jejak Luka -->
+                        <div class="w-full h-3.5 rounded-full bg-slate-950 border border-emerald-500/30 overflow-hidden relative mb-3">
+                            <div id="playerHpTrail" class="h-full bg-rose-600/80 transition-all duration-500 absolute inset-y-0 left-0" style="width: 100%;"></div>
+                            <div id="playerHpBar" class="h-full bg-gradient-to-r from-emerald-600 to-emerald-400 transition-all duration-200 relative z-10" style="width: 100%;"></div>
+                        </div>
+
+                        <!-- Bar Energi Yin-Yang -->
+                        <div class="mb-3">
+                            <div class="flex items-center justify-between text-[11px] mb-1">
+                                <span class="text-cyan-300 font-semibold">☯️ Energi Yin-Yang</span>
+                                <span id="spiritEnergyText" class="font-mono text-cyan-200 font-bold">0 / 100</span>
+                            </div>
+                            <div class="w-full h-2.5 rounded-full bg-slate-950 border border-cyan-500/30 overflow-hidden">
+                                <div id="spiritEnergyBar" class="h-full bg-gradient-to-r from-sky-500 to-cyan-300 transition-all duration-300" style="width: 0%;"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Ilustrasi SVG Pendekar -->
+                    <div class="flex items-center justify-between gap-3 pt-2">
+                        <div id="playerAvatarWrap" class="anim-float relative w-24 h-24 sm:w-28 sm:h-28 shrink-0 flex items-center justify-center rounded-2xl bg-slate-950/70 border border-emerald-500/25">
+                            <svg class="w-20 h-20 sm:w-24 sm:h-24" viewBox="0 0 120 120" fill="none">
+                                <!-- Aura Qi -->
+                                <circle cx="60" cy="64" r="38" fill="#10b981" fill-opacity="0.12"/>
+                                <!-- Sanggul & rambut -->
+                                <circle cx="60" cy="24" r="8" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+                                <path d="M44 42C44 31 76 31 76 42V48H44V42Z" fill="#0f172a"/>
+                                <!-- Wajah -->
+                                <rect x="47" y="42" width="26" height="20" rx="8" fill="#fde68a"/>
+                                <circle cx="55" cy="52" r="2.2" fill="#0f172a"/>
+                                <circle cx="66" cy="52" r="2.2" fill="#0f172a"/>
+                                <!-- Jubah Pendekar -->
+                                <path d="M36 98L44 64H76L84 98H36Z" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+                                <path d="M43 79H77" stroke="#facc15" stroke-width="3.5"/>
+                                <!-- Pedang Qi -->
+                                <path d="M84 82L108 32" stroke="#7dd3fc" stroke-width="4" stroke-linecap="round"/>
+                                <path d="M78 76L90 86" stroke="#facc15" stroke-width="4" stroke-linecap="round"/>
+                            </svg>
+                            <!-- Bekas luka dinamis pada avatar pemain -->
+                            <div id="playerScarBadge" class="hidden absolute bottom-1.5 right-1.5 px-1.5 py-0.5 rounded bg-red-950/90 border border-red-500/60 text-[10px] font-bold text-rose-300">
+                                Terluka
+                            </div>
+                        </div>
+
+                        <!-- Tombol Jurus Yin-Yang -->
+                        <div class="flex-1 flex flex-col gap-2">
+                            <button type="button" id="btnHealSkill" disabled
+                                class="w-full py-2 px-3 rounded-xl bg-emerald-950/70 hover:bg-emerald-900/80 disabled:opacity-40 disabled:cursor-not-allowed border border-emerald-400/40 text-left transition cursor-pointer">
+                                <div class="text-xs font-bold text-emerald-300">🌿 Pil Pemulih Qi (40)</div>
+                                <div class="text-[10px] text-emerald-100/75">Pulihkan +30 HP (Tombol H)</div>
+                            </button>
+                            <button type="button" id="btnUltimateSkill" disabled
+                                class="w-full py-2 px-3 rounded-xl bg-amber-950/70 hover:bg-amber-900/80 disabled:opacity-40 disabled:cursor-not-allowed border border-amber-400/45 text-left transition cursor-pointer">
+                                <div class="text-xs font-bold text-amber-300">⚡ Jurus Pamungkas (75)</div>
+                                <div class="text-[10px] text-amber-100/75">Serangan dahsyat 2.1x (Tombol U)</div>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Kartu lawan bot / bos (3 bar nyawa) -->
+                <div id="enemyCard" class="parchment-panel rounded-2xl p-4 sm:p-5 relative overflow-hidden flex flex-col justify-between transition-all">
+                    <!-- Efek tebasan saat musuh terkena serangan -->
+                    <div id="enemySlashOverlay" class="hidden pointer-events-none absolute inset-0 z-20 flex items-center justify-center bg-amber-400/15">
+                        <svg class="w-32 h-32 text-amber-300 drop-shadow-[0_0_14px_rgba(250,204,21,0.9)]" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="5">
+                            <path d="M82 20L18 80" stroke-linecap="round"/>
+                            <path d="M22 28L78 74" stroke-linecap="round" opacity="0.75"/>
+                        </svg>
+                    </div>
+
+                    <!-- Banner jurus aktif -->
+                    <div id="techniqueBanner" class="hidden absolute top-3 left-1/2 -translate-x-1/2 z-30 px-3.5 py-1 rounded-full bg-amber-500 text-slate-950 font-extrabold text-[11px] shadow-lg whitespace-nowrap">
+                        ⚡ TEBASAN PEDANG QI!
+                    </div>
+
+                    <div>
+                        <div class="flex items-start justify-between gap-2 mb-2.5">
+                            <div>
+                                <div class="flex items-center gap-1.5">
+                                    <span id="enemyRankBadge" class="text-[11px] uppercase tracking-wider text-rose-300 font-bold">Sekte Lawan</span>
+                                    <span id="bossCrownTag" class="hidden px-2 py-0.5 rounded bg-red-600 text-white text-[10px] font-extrabold tracking-wider uppercase">
+                                        BOS x3 BAR
+                                    </span>
+                                </div>
+                                <h3 id="enemyNameDisplay" class="font-wuxia text-base sm:text-lg font-bold text-amber-200 leading-snug">
+                                    Bot Murid Lembah Bambu
+                                </h3>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-lg bg-rose-500/15 border border-rose-400/35 text-rose-200 text-xs font-mono font-bold shrink-0">
+                                HP <span id="enemyHpText">50/50</span>
+                            </span>
+                        </div>
+
+                        <!-- Lapisan bar nyawa (mendukung 3 lapisan untuk Bos) -->
+                        <div id="enemyHpContainer" class="mb-2.5">
+                            <div class="flex items-center justify-between text-[11px] mb-1">
+                                <span id="enemyBarLayerLabel" class="text-rose-200/90 font-semibold">Bar Nyawa Lawan</span>
+                                <span id="enemyBarsCountBadge" class="px-2 py-0.5 rounded bg-slate-900 border border-amber-400/30 font-mono text-[10px] font-bold text-amber-300">
+                                    x1 Bar
+                                </span>
+                            </div>
+                            <div class="w-full h-4 rounded-full bg-slate-950 border border-rose-500/35 overflow-hidden relative">
+                                <div id="enemyHpTrail" class="h-full bg-amber-400/80 transition-all duration-500 absolute inset-y-0 left-0" style="width: 100%;"></div>
+                                <div id="enemyHpBar" class="h-full bg-gradient-to-r from-rose-700 to-rose-500 transition-all duration-200 relative z-10" style="width: 100%;"></div>
+                            </div>
+                        </div>
+
+                        <!-- Bar pengisian Qi serangan AI Bot -->
+                        <div class="mb-3">
+                            <div class="flex items-center justify-between text-[11px] mb-1">
+                                <span id="botActionStatus" class="text-amber-300/90 font-semibold">Qi Serangan Bot Terisi</span>
+                                <span id="botQiPercentText" class="font-mono text-amber-200">0%</span>
+                            </div>
+                            <div class="w-full h-2.5 rounded-full bg-slate-950 border border-amber-500/30 overflow-hidden">
+                                <div id="botQiBar" class="h-full bg-gradient-to-r from-amber-500 to-red-500 transition-all duration-150" style="width: 0%;"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Ilustrasi SVG Lawan Bot / Bos + Info Jurus -->
+                    <div class="flex items-center justify-between gap-3 pt-1">
+                        <div class="flex-1 text-xs">
+                            <div class="text-stone-400 text-[11px]">Jurus Andalan Lawan:</div>
+                            <div id="botSkillPreview" class="font-bold text-rose-300 mt-0.5">"Tebasan Ranting Qi"</div>
+                            <div id="enemyScarBadge" class="hidden mt-2 inline-block px-2 py-0.5 rounded bg-red-950/90 border border-red-500/50 text-[10px] font-semibold text-rose-300">
+                                🩸 Luka Pedang Terlihat
+                            </div>
+                        </div>
+
+                        <div id="enemyAvatarWrap" class="anim-float relative w-24 h-24 sm:w-28 sm:h-28 shrink-0 flex items-center justify-center rounded-2xl bg-slate-950/70 border border-rose-500/25">
+                            <svg id="enemySvg" class="w-20 h-20 sm:w-24 sm:h-24" viewBox="0 0 120 120" fill="none">
+                                <!-- Aura Lawan -->
+                                <circle id="enemyAuraCircle" cx="60" cy="64" r="38" fill="#ef4444" fill-opacity="0.14"/>
+                                <!-- Tanduk / mahkota (muncul saat Bos) -->
+                                <path id="bossHornsSvg" class="hidden" d="M36 34L26 16L46 28M84 34L94 16L74 28" stroke="#facc15" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                                <!-- Topi / penutup kepala -->
+                                <path id="enemyHatSvg" d="M32 42L60 28L88 42H32Z" fill="#27272a" stroke="#ef4444" stroke-width="2"/>
+                                <!-- Wajah -->
+                                <rect x="47" y="43" width="26" height="19" rx="7" fill="#fecaca"/>
+                                <path d="M51 50L57 52M69 50L63 52" stroke="#991b1b" stroke-width="2.2" stroke-linecap="round"/>
+                                <circle cx="54" cy="54" r="2" fill="#7f1d1d"/>
+                                <circle cx="66" cy="54" r="2" fill="#7f1d1d"/>
+                                <!-- Jubah Lawan -->
+                                <path id="enemyRobeSvg" d="M35 98L44 64H76L85 98H35Z" fill="#27272a" stroke="#f43f5e" stroke-width="2"/>
+                                <path d="M43 80H77" stroke="#dc2626" stroke-width="3.5"/>
+                                <!-- Senjata Lawan -->
+                                <path d="M36 82L12 36" stroke="#f87171" stroke-width="4" stroke-linecap="round"/>
+                                <path d="M42 76L30 86" stroke="#facc15" stroke-width="4" stroke-linecap="round"/>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Panel soal matematika & pilihan jawaban -->
+            <div class="scroll-card rounded-2xl p-4 sm:p-6">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <span id="questionCategoryTag" class="px-3 py-1 rounded-full bg-amber-900/15 border border-amber-900/30 text-amber-950 text-xs font-extrabold uppercase tracking-wider">
+                        Ilmu Hitung Dasar
+                    </span>
+                    <span class="text-xs font-semibold text-stone-700">
+                        Tip: Klik opsi, tekan <kbd class="px-1.5 py-0.5 rounded bg-stone-900 text-amber-300 font-mono text-[11px]">1-4</kbd>, atau ketik angka langsung
+                    </span>
+                </div>
+
+                <!-- Pertanyaan matematika -->
+                <div id="mathQuestion" class="font-mono text-2xl sm:text-4xl font-black text-stone-900 text-center py-4 sm:py-5 tracking-tight">
+                    12 + 8 = ?
+                </div>
+
+                <!-- 4 Pilihan jawaban -->
+                <div id="choicesGrid" class="grid grid-cols-2 gap-2.5 sm:gap-3.5 mb-4"></div>
+
+                <!-- Input jawaban manual via keyboard -->
+                <form id="manualAnswerForm" class="flex items-center gap-2 max-w-sm mx-auto">
+                    <input id="manualAnswerInput" type="number" step="any" placeholder="Ketik jawaban lalu Enter..."
+                        class="flex-1 px-3.5 py-2.5 rounded-xl bg-stone-900 text-amber-200 placeholder-stone-500 border border-amber-700/50 text-sm font-mono focus:outline-none focus:border-amber-400">
+                    <button type="submit"
+                        class="px-4 py-2.5 rounded-xl bg-amber-800 hover:bg-amber-700 text-amber-100 font-bold text-xs sm:text-sm transition cursor-pointer">
+                        Tebas
+                    </button>
+                </form>
+            </div>
+        </main>
+
+        <!-- LAYAR KALAH / TAMAT (GAME OVER SCREEN) -->
+        <section id="gameOverScreen" class="hidden my-auto py-4">
+            <div class="parchment-panel rounded-3xl p-6 sm:p-8 max-w-xl mx-auto text-center">
+                <div class="text-xs uppercase tracking-[0.25em] text-rose-400 font-extrabold mb-1">Qi Terkuras Habis</div>
+                <h2 class="font-wuxia text-2xl sm:text-3xl font-black text-amber-300 mb-2">Kultivasi Gagal Bertahan</h2>
+                <p id="gameOverSummary" class="text-xs sm:text-sm text-stone-300 mb-6">
+                    Pendekar telah berjuang sekuat tenaga di jalan Murim.
+                </p>
+
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-6 text-xs">
+                    <div class="p-3 rounded-2xl bg-slate-950/75 border border-slate-800">
+                        <div class="text-stone-400 mb-1">Lawan Kalah</div>
+                        <div id="statDefeated" class="font-mono text-base font-extrabold text-amber-300">0</div>
+                    </div>
+                    <div class="p-3 rounded-2xl bg-slate-950/75 border border-slate-800">
+                        <div class="text-stone-400 mb-1">Akurasi</div>
+                        <div id="statAccuracy" class="font-mono text-base font-extrabold text-emerald-300">0%</div>
+                    </div>
+                    <div class="p-3 rounded-2xl bg-slate-950/75 border border-slate-800">
+                        <div class="text-stone-400 mb-1">Kombo Maks</div>
+                        <div id="statMaxCombo" class="font-mono text-base font-extrabold text-cyan-300">0x</div>
+                    </div>
+                    <div class="p-3 rounded-2xl bg-slate-950/75 border border-slate-800">
+                        <div class="text-stone-400 mb-1">Total Qi</div>
+                        <div id="statTotalQi" class="font-mono text-base font-extrabold text-purple-300">0</div>
+                    </div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-3">
+                    <button type="button" id="btnRetrySameRealm"
+                        class="flex-1 py-3 rounded-xl bg-gradient-to-r from-amber-600 to-yellow-500 hover:from-amber-500 hover:to-yellow-400 text-slate-950 font-extrabold text-sm transition cursor-pointer">
+                        🔄 Ulangi Kultivasi
+                    </button>
+                    <button type="button" id="btnBackToTitle"
+                        class="flex-1 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-amber-400/35 text-amber-200 font-bold text-sm transition cursor-pointer">
+                        🏮 Kembali ke Awal
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- FOOTER -->
+        <footer class="mt-6 text-center text-[11px] text-stone-400/80">
+            Pendekar Angka: Legenda Kultivasi Murim • Setiap 5 kemenangan melawan Bos 3 Bar Nyawa
+        </footer>
+    </div>
+
+    <!-- MODAL TEROBOSAN KULTIVASI (BREAKTHROUGH) -->
+    <div id="breakthroughModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+        <div class="parchment-panel rounded-3xl p-6 sm:p-7 max-w-md w-full text-center border-2 border-amber-400">
+            <div class="text-xs uppercase tracking-[0.25em] text-amber-400 font-extrabold mb-1">✨ Terobosan Realm!</div>
+            <h3 id="btNewRealmTitle" class="font-wuxia text-2xl font-black text-amber-300 mb-2">Pendekar Inti</h3>
+            <p id="btNewRealmDesc" class="text-xs sm:text-sm text-stone-200 mb-5 leading-relaxed"></p>
+            <button type="button" id="btnContinueBreakthrough"
+                class="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-slate-950 font-extrabold text-sm transition cursor-pointer">
+                Lanjutkan Perjalanan Murim
+            </button>
+        </div>
+    </div>
+
+    <!-- MODAL PANDUAN 5 TINGKATAN KULTIVASI -->
+    <div id="realmInfoModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+        <div class="parchment-panel rounded-3xl p-5 sm:p-6 max-w-lg w-full max-h-[85vh] overflow-y-auto">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="font-wuxia text-lg sm:text-xl font-bold text-amber-300">5 Tingkatan Kultivasi Murim</h3>
+                <button type="button" id="btnCloseRealmInfo" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-stone-200 cursor-pointer">✕</button>
+            </div>
+            <div id="realmListContainer" class="space-y-2.5 text-xs"></div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * 1. AUDIO SINTETIS WEB AUDIO API (LAGU BERBEDA UNTUK BOT BIASA & BOS)
+         */
+        class MurimAudioEngine {
+            constructor() {
+                this.ctx = null;
+                this.muted = false;
+                this.bgmInterval = null;
+                this.bgmMode = null; // 'normal' | 'boss' | null
+                this.step = 0;
+            }
+
+            init() {
+                if (!this.ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    this.ctx = new AudioCtx();
+                }
+                if (this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            }
+
+            toggleMute() {
+                this.muted = !this.muted;
+                const icon = document.getElementById('audioIcon');
+                const label = document.getElementById('audioLabel');
+                if (this.muted) {
+                    icon.textContent = "🔇";
+                    label.textContent = "Suara Mati";
+                    this.stopBGM();
+                } else {
+                    icon.textContent = "🔊";
+                    label.textContent = "Suara Aktif";
+                    this.init();
+                    if (!document.getElementById('battleScreen').classList.contains('hidden')) {
+                        this.startBGM(state.isBossBattle ? 'boss' : 'normal');
+                    }
+                }
+            }
+
+            playTone(freq, duration = 0.25, type = 'triangle', volume = 0.075, delay = 0, slideTo = null) {
+                if (this.muted || !this.ctx) return;
+                try {
+                    const now = this.ctx.currentTime + delay;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, now);
+                    if (slideTo) {
+                        osc.frequency.exponentialRampToValueAtTime(slideTo, now + duration);
+                    }
+                    gain.gain.setValueAtTime(0.001, now);
+                    gain.gain.linearRampToValueAtTime(volume, now + 0.015);
+                    gain.gain.exponentialRampToValueAtTime(0.0008, now + duration);
+
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + duration + 0.02);
+                } catch (_) {
+                    // Abaikan jika audio belum diizinkan browser
+                }
+            }
+
+            playDrum(volume = 0.13, startPitch = 120) {
+                if (this.muted || !this.ctx) return;
+                this.playTone(startPitch, 0.18, 'sine', volume, 0, 38);
+                this.playTone(startPitch * 0.7, 0.12, 'square', volume * 0.3, 0, 45);
+            }
+
+            startBGM(mode = 'normal') {
+                if (this.muted) return;
+                this.init();
+                if (this.bgmMode === mode && this.bgmInterval) return;
+
+                this.stopBGM();
+                this.bgmMode = mode;
+                this.step = 0;
+
+                if (mode === 'boss') {
+                    // Lagu pertempuran Bos: tempo lebih cepat dengan genderang & nada tegas
+                    const bossNotes = [293.66, 349.23, 440.00, 466.16, 440.00, 349.23, 329.63, 293.66, 587.33, 523.25, 440.00, 349.23];
+                    const bossBass = [146.83, 146.83, 174.61, 146.83, 130.81, 130.81, 164.81, 146.83];
+                    this.bgmInterval = setInterval(() => {
+                        if (this.muted || !this.ctx || this.ctx.state !== 'running') return;
+                        const note = bossNotes[this.step % bossNotes.length];
+                        const bass = bossBass[this.step % bossBass.length];
+                        this.playTone(note, 0.16, 'sawtooth', 0.032);
+                        this.playTone(bass, 0.22, 'triangle', 0.055);
+                        if (this.step % 2 === 0) {
+                            this.playDrum(0.12, this.step % 4 === 0 ? 140 : 105);
+                        }
+                        this.step++;
+                    }, 235);
+                } else {
+                    // Lagu duel Bot biasa: melodi pentatonik guzheng yang tenang
+                    const guzhengNotes = [293.66, 329.63, 440.00, 587.33, 523.25, 440.00, 329.63, 293.66, 392.00, 440.00, 523.25, 440.00];
+                    this.bgmInterval = setInterval(() => {
+                        if (this.muted || !this.ctx || this.ctx.state !== 'running') return;
+                        const note = guzhengNotes[this.step % guzhengNotes.length];
+                        this.playTone(note, 0.32, 'triangle', 0.048);
+                        if (this.step % 4 === 0) {
+                            this.playTone(note * 0.5, 0.45, 'sine', 0.035);
+                        }
+                        this.step++;
+                    }, 380);
+                }
+            }
+
+            stopBGM() {
+                if (this.bgmInterval) {
+                    clearInterval(this.bgmInterval);
+                    this.bgmInterval = null;
+                }
+                this.bgmMode = null;
+            }
+
+            playSlash(isCrit = false) {
+                this.init();
+                this.playTone(isCrit ? 960 : 680, 0.12, 'triangle', 0.08, 0, 220);
+                this.playTone(isCrit ? 1280 : 880, 0.15, 'sine', 0.08, 0.03, 340);
+            }
+
+            playBarBreak() {
+                this.init();
+                this.playDrum(0.22, 165);
+                this.playTone(230, 0.35, 'sawtooth', 0.08, 0, 68);
+                this.playTone(587.33, 0.24, 'triangle', 0.07, 0.07, 880);
+            }
+
+            playHurt() {
+                this.init();
+                this.playDrum(0.16, 115);
+                this.playTone(195, 0.24, 'sawtooth', 0.085, 0, 75);
+            }
+
+            playHeal() {
+                this.init();
+                [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+                    this.playTone(freq, 0.22, 'triangle', 0.065, idx * 0.06);
+                });
+            }
+
+            playBreakthrough() {
+                this.init();
+                [293.66, 440.00, 587.33, 659.25, 880.00].forEach((freq, idx) => {
+                    this.playTone(freq, 0.3, 'triangle', 0.065, idx * 0.09);
+                });
+            }
+        }
+
+        const audio = new MurimAudioEngine();
+
+        /**
+         * 2. DATA TINGKATAN KULTIVASI, BOT MURIM, & BOS (3 BAR NYAWA)
+         */
+        const REALMS = [
+            {
+                name: "Pemula Qi",
+                desc: "Melatih dasar penjumlahan dan pengurangan di lembah Murim.",
+                timeLimit: 16,
+                baseDamage: 18,
+                playerMaxHp: 100,
+                bots: [
+                    { name: "Bot Murid Lembah Bambu", rank: "Sekte Bambu", skill: "Tebasan Ranting Qi", hp: 50 },
+                    { name: "Bot Penjaga Gerbang Batu", rank: "Sekte Batu", skill: "Tinju Pasir Kuning", hp: 56 },
+                    { name: "Bot Pengembara Jalan Sunyi", rank: "Petualang Liar", skill: "Tendangan Angin Pagi", hp: 52 }
+                ],
+                boss: {
+                    name: "Raja Siluman Lembah Giok",
+                    rank: "Penguasa Lembah",
+                    skill: "Badai Pedang Giok Berdarah",
+                    hpPerBar: 48
+                }
+            },
+            {
+                name: "Pendekar Inti",
+                desc: "Menguasai perkalian dan pembagian dalam duel antar sekte.",
+                timeLimit: 15,
+                baseDamage: 24,
+                playerMaxHp: 120,
+                bots: [
+                    { name: "Bot Pendekar Pedang Kabut", rank: "Sekte Kabut", skill: "Tusukan Embun Dingin", hp: 72 },
+                    { name: "Bot Biksu Kuil Besi", rank: "Kuil Besi", skill: "Telapak Tembaga Retak", hp: 78 },
+                    { name: "Bot Bayangan Jurang Gelap", rank: "Bayangan Malam", skill: "Sabetan Sabit Senyap", hp: 75 }
+                ],
+                boss: {
+                    name: "Iblis Pedang Puncak Darah",
+                    rank: "Jenderal Iblis",
+                    skill: "Pembelah Langit Merah",
+                    hpPerBar: 70
+                }
+            },
+            {
+                name: "Inti Emas",
+                desc: "Menghadapi operasi campuran serta bilangan negatif.",
+                timeLimit: 15,
+                baseDamage: 30,
+                playerMaxHp: 140,
+                bots: [
+                    { name: "Bot Penjaga Tungku Emas", rank: "Paviliun Emas", skill: "Gelombang Panas Inti", hp: 96 },
+                    { name: "Bot Ahli Racun Rawa", rank: "Lembah Racun", skill: "Kabut Bisa Hitam", hp: 102 },
+                    { name: "Bot Pendekar Halilintar", rank: "Istana Petir", skill: "Kilat Menyambar Bumi", hp: 98 }
+                ],
+                boss: {
+                    name: "Dewa Perang Api Abadi",
+                    rank: "Raja Api Murim",
+                    skill: "Neraka Samudra Bara",
+                    hpPerBar: 95
+                }
+            },
+            {
+                name: "Jiwa Baru Lahir",
+                desc: "Menaklukkan pangkat dua, akar kuadrat, dan aljabar sederhana.",
+                timeLimit: 14,
+                baseDamage: 38,
+                playerMaxHp: 165,
+                bots: [
+                    { name: "Bot Penjaga Gerbang Awan", rank: "Istana Awan", skill: "Pedang Naga Awan", hp: 125 },
+                    { name: "Bot Roh Pedang Kuno", rank: "Makam Pedang", skill: "Kutukan Seribu Bilah", hp: 132 },
+                    { name: "Bot Tetua Aliran Hitam", rank: "Sekte Kegelapan", skill: "Pusaran Jiwa Kelam", hp: 128 }
+                ],
+                boss: {
+                    name: "Maharaja Bayangan Jiwa",
+                    rank: "Penguasa Alam Jiwa",
+                    skill: "Gerhana Jiwa Terbelah",
+                    hpPerBar: 125
+                }
+            },
+            {
+                name: "Dewa Bela Diri",
+                desc: "Puncak tertinggi Murim dengan tantangan seluruh ilmu hitung.",
+                timeLimit: 13,
+                baseDamage: 48,
+                playerMaxHp: 200,
+                bots: [
+                    { name: "Bot Pengawal Kaisar Langit", rank: "Istana Langit", skill: "Tebasan Bintang Jatuh", hp: 160 },
+                    { name: "Bot Pendekar Naga Kembar", rank: "Sekte Naga", skill: "Raungan Naga Kembar", hp: 168 },
+                    { name: "Bot Raja Iblis Semu", rank: "Jurang Tanpa Dasar", skill: "Ledakan Qi Semesta", hp: 165 }
+                ],
+                boss: {
+                    name: "Kaisar Langit Tanpa Batas",
+                    rank: "Dewa Tertinggi Murim",
+                    skill: "Pemusnah Langit & Bumi",
+                    hpPerBar: 160
+                }
+            }
+        ];
+
+        const RANDOM_HERO_NAMES = ["Pendekar Ling", " pendekar Bai", "Nona Qing", "Ksatria Feng"];
+
+        /**
+         * 3. STATE PERMAINAN
+         */
+        const state = {
+            playerName: "Pendekar Ling",
+            realmIdx: 0,
+            stageInCycle: 1, // 1..4 Bot biasa, 5 = Bos (tiap 5 kemenangan)
+            isBossBattle: false,
+            qi: 0,
+            playerHp: 100,
+            playerMaxHp: 100,
+            enemyHp: 50,
+            enemyMaxHp: 50,
+            enemyBarsRemaining: 1,
+            enemyMaxBars: 1,
+            currentEnemy: null,
+            lastBotIdx: -1,
+            combo: 0,
+            maxCombo: 0,
+            defeatedCount: 0,
+            totalAnswered: 0,
+            correctAnswered: 0,
+            spiritEnergy: 0,
+            currentQuestion: null,
+            timerLeft: 16,
+            timerMax: 16,
+            timerInterval: null,
+            isProcessingTurn: false
+        };
+
+        /**
+         * 4. GENERATOR SOAL MATEMATIKA BERDASARKAN TINGKATAN KULTIVASI
+         */
+        function randInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        function generateQuestion(realmIdx) {
+            let text = "";
+            let answer = 0;
+            let category = "Ilmu Hitung";
+
+            if (realmIdx === 0) {
+                const isAdd = Math.random() < 0.55;
+                if (isAdd) {
+                    const a = randInt(6, 38);
+                    const b = randInt(5, 29);
+                    answer = a + b;
+                    text = `${a} + ${b} = ?`;
+                    category = "Penjumlahan Qi";
+                } else {
+                    const a = randInt(18, 55);
+                    const b = randInt(4, Math.min(25, a - 2));
+                    answer = a - b;
+                    text = `${a} - ${b} = ?`;
+                    category = "Pengurangan Qi";
+                }
+            } else if (realmIdx === 1) {
+                const isMul = Math.random() < 0.55;
+                if (isMul) {
+                    const a = randInt(3, 12);
+                    const b = randInt(3, 12);
+                    answer = a * b;
+                    text = `${a} × ${b} = ?`;
+                    category = "Perkalian Pedang";
+                } else {
+                    const divisor = randInt(2, 10);
+                    const quotient = randInt(3, 12);
+                    const dividend = divisor * quotient;
+                    answer = quotient;
+                    text = `${dividend} ÷ ${divisor} = ?`;
+                    category = "Pembagian Inti";
+                }
+            } else if (realmIdx === 2) {
+                const mode = randInt(0, 2);
+                if (mode === 0) {
+                    const a = randInt(4, 12);
+                    const b = randInt(2, 8);
+                    const c = randInt(5, 20);
+                    answer = a * b + c;
+                    text = `${a} × ${b} + ${c} = ?`;
+                    category = "Operasi Campuran";
+                } else if (mode === 1) {
+                    const a = randInt(10, 35);
+                    const b = randInt(15, 45);
+                    answer = a - b;
+                    text = `${a} - ${b} = ?`;
+                    category = "Bilangan Negatif";
+                } else {
+                    const a = randInt(-9, -2);
+                    const b = randInt(2, 8);
+                    answer = a * b;
+                    text = `(${a}) × ${b} = ?`;
+                    category = "Perkalian Negatif";
+                }
+            } else if (realmIdx === 3) {
+                const mode = randInt(0, 2);
+                if (mode === 0) {
+                    const base = randInt(2, 12);
+                    answer = base * base;
+                    text = `${base}² = ?`;
+                    category = "Pangkat Dua Jiwa";
+                } else if (mode === 1) {
+                    const root = randInt(3, 14);
+                    answer = root;
+                    text = `√${root * root} = ?`;
+                    category = "Akar Kuadrat";
+                } else {
+                    const x = randInt(3, 15);
+                    const k = randInt(2, 6);
+                    const offset = randInt(4, 18);
+                    const total = k * x + offset;
+                    answer = x;
+                    text = `${k}x + ${offset} = ${total} → x = ?`;
+                    category = "Aljabar Murim";
+                }
+            } else {
+                const mode = randInt(0, 3);
+                if (mode === 0) {
+                    const root = randInt(4, 15);
+                    const add = randInt(8, 25);
+                    answer = root + add;
+                    text = `√${root * root} + ${add} = ?`;
+                    category = "Akar & Penjumlahan";
+                } else if (mode === 1) {
+                    const p = randInt(3, 9);
+                    const sub = randInt(10, 35);
+                    answer = p * p - sub;
+                    text = `${p}² - ${sub} = ?`;
+                    category = "Pangkat & Pengurangan";
+                } else if (mode === 2) {
+                    const x = randInt(4, 18);
+                    const k = randInt(3, 7);
+                    const minus = randInt(5, 16);
+                    answer = x;
+                    text = `${k}x - ${minus} = ${k * x - minus} → x = ?`;
+                    category = "Aljabar Dewa";
+                } else {
+                    const a = randInt(6, 14);
+                    const b = randInt(2, 6);
+                    const d = randInt(2, 4);
+                    const prod = a * b;
+                    answer = prod / d;
+                    text = `(${a} × ${b}) ÷ ${d} = ?`;
+                    category = "Kombinasi Kilat";
+                }
+            }
+
+            const options = new Set([answer]);
+            while (options.size < 4) {
+                const spread = Math.max(3, Math.ceil(Math.abs(answer) * 0.25) + randInt(1, 5));
+                const candidate = answer + (Math.random() < 0.5 ? -1 : 1) * randInt(1, spread);
+                options.add(candidate);
+            }
+
+            const shuffledChoices = Array.from(options).sort(() => Math.random() - 0.5);
+            return { text, answer, category, choices: shuffledChoices };
+        }
+
+        /**
+         * 5. HELPER VISUAL, EFEK LUKA, & KONTROL GAMEPLAY
+         */
+        function showToast(msg) {
+            const toast = document.getElementById('toastMessage');
+            toast.textContent = msg;
+            toast.classList.remove('hidden');
+            clearTimeout(showToast._t);
+            showToast._t = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 2200);
+        }
+
+        function showTechniqueBanner(text) {
+            const banner = document.getElementById('techniqueBanner');
+            banner.textContent = text;
+            banner.classList.remove('hidden');
+            clearTimeout(showTechniqueBanner._t);
+            showTechniqueBanner._t = setTimeout(() => {
+                banner.classList.add('hidden');
+            }, 1300);
+        }
+
+        function triggerAnim(el, className, duration = 450) {
+            if (!el) return;
+            el.classList.remove(className);
+            void el.offsetWidth;
+            el.classList.add(className);
+            setTimeout(() => {
+                el.classList.remove(className);
+            }, duration);
+        }
+
+        function triggerHurtVignette() {
+            const vig = document.getElementById('hurtVignette');
+            if (!vig) return;
+            vig.classList.remove('hidden', 'hurt-vignette-flash');
+            void vig.offsetWidth;
+            vig.classList.add('hurt-vignette-flash');
+            setTimeout(() => {
+                vig.classList.add('hidden');
+            }, 460);
+        }
+
+        function spawnQiParticles() {
+            const container = document.getElementById('qiParticlesContainer');
+            container.innerHTML = "";
+            for (let i = 0; i < 18; i++) {
+                const dot = document.createElement('div');
+                dot.className = "qi-particle";
+                const size = randInt(3, 7);
+                dot.style.width = `${size}px`;
+                dot.style.height = `${size}px`;
+                dot.style.left = `${randInt(2, 98)}%`;
+                dot.style.animationDuration = `${randInt(8, 16)}s`;
+                dot.style.animationDelay = `-${randInt(0, 12)}s`;
+                dot.style.background = state.isBossBattle
+                    ? (i % 2 === 0 ? "rgba(248, 113, 113, 0.55)" : "rgba(250, 204, 21, 0.4)")
+                    : (i % 2 === 0 ? "rgba(52, 211, 153, 0.45)" : "rgba(251, 191, 36, 0.45)");
+                container.appendChild(dot);
+            }
+        }
+
+        function spawnEnemy() {
+            const realm = REALMS[state.realmIdx];
+            state.isBossBattle = (state.stageInCycle === 5);
+
+            document.body.classList.toggle('boss-mode', state.isBossBattle);
+            spawnQiParticles();
+
+            if (state.isBossBattle) {
+                state.currentEnemy = { ...realm.boss };
+                state.enemyMaxBars = 3;
+                state.enemyBarsRemaining = 3;
+                state.enemyMaxHp = realm.boss.hpPerBar;
+                state.enemyHp = state.enemyMaxHp;
+
+                document.getElementById('bossWarningName').textContent = state.currentEnemy.name;
+                const overlay = document.getElementById('bossWarningOverlay');
+                overlay.classList.remove('hidden');
+                setTimeout(() => overlay.classList.add('hidden'), 2250);
+
+                audio.startBGM('boss');
+            } else {
+                let idx = randInt(0, realm.bots.length - 1);
+                if (realm.bots.length > 1 && idx === state.lastBotIdx) {
+                    idx = (idx + 1) % realm.bots.length;
+                }
+                state.lastBotIdx = idx;
+                const bot = realm.bots[idx];
+                state.currentEnemy = { ...bot };
+                state.enemyMaxBars = 1;
+                state.enemyBarsRemaining = 1;
+                state.enemyMaxHp = bot.hp;
+                state.enemyHp = state.enemyMaxHp;
+
+                audio.startBGM('normal');
+            }
+
+            // Sinkronkan jejak bar & bersihkan tanda luka lama
+            document.getElementById('enemyHpTrail').style.width = "100%";
+            document.getElementById('enemyScarBadge').classList.add('hidden');
+            updateHUD();
+        }
+
+        function updateHUD() {
+            const realm = REALMS[state.realmIdx];
+
+            document.getElementById('realmBadge').textContent = `Tahap ${state.realmIdx + 1} • ${realm.name}`;
+            document.getElementById('realmDesc').textContent = realm.desc;
+            document.getElementById('defeatedCount').textContent = state.defeatedCount;
+            document.getElementById('qiText').textContent = state.qi;
+            document.getElementById('comboText').textContent = `${state.combo}x`;
+
+            // Indikator 5 langkah menuju Bos
+            document.getElementById('bossStageLabel').textContent = state.isBossBattle
+                ? "PERTARUNGAN BOS (5 / 5)"
+                : `Progres Bos: ${state.stageInCycle} / 5`;
+
+            const dotsContainer = document.getElementById('stageDots');
+            dotsContainer.innerHTML = "";
+            for (let i = 1; i <= 5; i++) {
+                const dot = document.createElement('span');
+                const isBossDot = (i === 5);
+                const isActive = i < state.stageInCycle || (i === state.stageInCycle && state.isBossBattle);
+                const isCurrent = (i === state.stageInCycle);
+
+                if (isBossDot) {
+                    dot.className = `px-2 py-0.5 rounded-full text-[10px] font-extrabold border ${
+                        state.isBossBattle
+                            ? "bg-red-600 text-white border-amber-300 animate-pulse"
+                            : "bg-red-950/70 text-rose-300 border-rose-500/40"
+                    }`;
+                    dot.textContent = "BOS";
+                } else {
+                    dot.className = `w-5 h-2.5 rounded-full transition-all ${
+                        isActive
+                            ? "bg-emerald-400"
+                            : isCurrent
+                                ? "bg-amber-400 ring-2 ring-amber-300/60"
+                                : "bg-slate-700"
+                    }`;
+                }
+                dotsContainer.appendChild(dot);
+            }
+
+            // Info pemain & bar HP
+            document.getElementById('playerNameDisplay').textContent = state.playerName;
+            const pHp = Math.max(0, Math.ceil(state.playerHp));
+            document.getElementById('playerHpText').textContent = `${pHp}/${state.playerMaxHp}`;
+            const pPct = Math.max(0, Math.min(100, (state.playerHp / state.playerMaxHp) * 100));
+            document.getElementById('playerHpBar').style.width = `${pPct}%`;
+            if (pPct <= 45) {
+                document.getElementById('playerScarBadge').classList.remove('hidden');
+            } else {
+                document.getElementById('playerScarBadge').classList.add('hidden');
+            }
+
+            // Energi Yin-Yang & tombol jurus
+            state.spiritEnergy = Math.max(0, Math.min(100, state.spiritEnergy));
+            document.getElementById('spiritEnergyText').textContent = `${state.spiritEnergy} / 100`;
+            document.getElementById('spiritEnergyBar').style.width = `${state.spiritEnergy}%`;
+            document.getElementById('btnHealSkill').disabled = state.isProcessingTurn || state.spiritEnergy < 40 || state.playerHp >= state.playerMaxHp;
+            document.getElementById('btnUltimateSkill').disabled = state.isProcessingTurn || state.spiritEnergy < 75;
+
+            // Info lawan Bot / Bos & 3 bar nyawa
+            if (state.currentEnemy) {
+                document.getElementById('enemyNameDisplay').textContent = state.currentEnemy.name;
+                document.getElementById('enemyRankBadge').textContent = state.currentEnemy.rank;
+                document.getElementById('botSkillPreview').textContent = `"${state.currentEnemy.skill}"`;
+            }
+
+            const eHp = Math.max(0, Math.ceil(state.enemyHp));
+            document.getElementById('enemyHpText').textContent = `${eHp}/${state.enemyMaxHp}`;
+            const ePct = Math.max(0, Math.min(100, (state.enemyHp / state.enemyMaxHp) * 100));
+            const enemyHpBar = document.getElementById('enemyHpBar');
+            enemyHpBar.style.width = `${ePct}%`;
+
+            if (ePct <= 50) {
+                document.getElementById('enemyScarBadge').classList.remove('hidden');
+            } else {
+                document.getElementById('enemyScarBadge').classList.add('hidden');
+            }
+
+            const bossCrownTag = document.getElementById('bossCrownTag');
+            const bossHornsSvg = document.getElementById('bossHornsSvg');
+            const enemyBarsBadge = document.getElementById('enemyBarsCountBadge');
+            const enemyBarLayerLabel = document.getElementById('enemyBarLayerLabel');
+
+            if (state.isBossBattle) {
+                bossCrownTag.classList.remove('hidden');
+                bossHornsSvg.classList.remove('hidden');
+                enemyBarsBadge.textContent = `x${state.enemyBarsRemaining} Bar`;
+
+                if (state.enemyBarsRemaining === 3) {
+                    enemyBarLayerLabel.textContent = "Lapisan Nyawa Bos #3 (Ungu)";
+                    enemyHpBar.className = "h-full bg-gradient-to-r from-purple-700 to-fuchsia-400 transition-all duration-200 relative z-10";
+                } else if (state.enemyBarsRemaining === 2) {
+                    enemyBarLayerLabel.textContent = "Lapisan Nyawa Bos #2 (Merah)";
+                    enemyHpBar.className = "h-full bg-gradient-to-r from-red-700 to-rose-400 transition-all duration-200 relative z-10";
+                } else {
+                    enemyBarLayerLabel.textContent = "Lapisan Nyawa Bos #1 (Terakhir)";
+                    enemyHpBar.className = "h-full bg-gradient-to-r from-emerald-700 to-lime-400 transition-all duration-200 relative z-10";
+                }
+            } else {
+                bossCrownTag.classList.add('hidden');
+                bossHornsSvg.classList.add('hidden');
+                enemyBarsBadge.textContent = "x1 Bar";
+                enemyBarLayerLabel.textContent = "Bar Nyawa Bot";
+                enemyHpBar.className = "h-full bg-gradient-to-r from-rose-700 to-rose-500 transition-all duration-200 relative z-10";
+            }
+
+            // Timer & bar Qi serangan Bot
+            const timerEl = document.getElementById('timerText');
+            timerEl.textContent = `${Math.max(0, state.timerLeft).toFixed(1)}d`;
+            const qiChargePct = state.timerMax > 0 ? Math.max(0, Math.min(100, (1 - state.timerLeft / state.timerMax) * 100)) : 0;
+            document.getElementById('botQiBar').style.width = `${qiChargePct}%`;
+            document.getElementById('botQiPercentText').textContent = `${Math.round(qiChargePct)}%`;
+            document.getElementById('botActionStatus').textContent = qiChargePct >= 75
+                ? "⚠️ Qi Bot Hampir Penuh!"
+                : "Qi Serangan Bot Terisi";
+        }
+
+        function loadNextQuestion() {
+            if (state.playerHp <= 0) return;
+
+            const realm = REALMS[state.realmIdx];
+            state.currentQuestion = generateQuestion(state.realmIdx);
+            state.timerMax = realm.timeLimit;
+            state.timerLeft = realm.timeLimit;
+            state.isProcessingTurn = false;
+
+            document.getElementById('questionCategoryTag').textContent = state.currentQuestion.category;
+            document.getElementById('mathQuestion').textContent = state.currentQuestion.text;
+
+            const choicesGrid = document.getElementById('choicesGrid');
+            choicesGrid.innerHTML = "";
+            state.currentQuestion.choices.forEach((choiceVal, idx) => {
+                const btn = document.createElement('button');
+                btn.type = "button";
+                btn.className = "btn-choice py-3 px-4 rounded-xl font-mono text-base sm:text-lg font-extrabold flex items-center justify-between cursor-pointer";
+                btn.innerHTML = `<span class="text-[11px] px-2 py-0.5 rounded bg-slate-900/80 text-amber-300/85 border border-amber-400/20">${idx + 1}</span><span>${choiceVal}</span>`;
+                btn.addEventListener('click', () => submitAnswer(choiceVal));
+                choicesGrid.appendChild(btn);
+            });
+
+            const manualInput = document.getElementById('manualAnswerInput');
+            manualInput.value = "";
+            manualInput.disabled = false;
+
+            updateHUD();
+            startTurnTimer();
+        }
+
+        function setChoicesEnabled(enabled) {
+            document.querySelectorAll('#choicesGrid button').forEach(b => {
+                b.disabled = !enabled;
+            });
+            document.getElementById('manualAnswerInput').disabled = !enabled;
+        }
+
+        function startTurnTimer() {
+            clearInterval(state.timerInterval);
+            state.timerInterval = setInterval(() => {
+                if (state.isProcessingTurn) return;
+                state.timerLeft = Math.max(0, state.timerLeft - 0.1);
+                updateHUD();
+
+                if (state.timerLeft <= 0) {
+                    clearInterval(state.timerInterval);
+                    handleBotCounterAttack("⏱️ Waktu habis! Bot melancarkan jurus!");
+                }
+            }, 100);
+        }
+
+        function applyDamageToEnemy(rawDamage, isUltimate = false) {
+            let remainingDmg = rawDamage;
+            let barBroken = false;
+
+            while (remainingDmg > 0 && state.enemyBarsRemaining > 0) {
+                if (remainingDmg >= state.enemyHp) {
+                    remainingDmg -= state.enemyHp;
+                    if (state.enemyBarsRemaining > 1) {
+                        state.enemyBarsRemaining--;
+                        state.enemyHp = state.enemyMaxHp;
+                        barBroken = true;
+                        triggerAnim(document.getElementById('enemyHpContainer'), 'anim-bar-break', 480);
+                        audio.playBarBreak();
+                        showToast(`💥 Lapisan bar nyawa Bos pecah! Sisa x${state.enemyBarsRemaining} bar!`);
+                    } else {
+                        state.enemyHp = 0;
+                        state.enemyBarsRemaining = 0;
+                        break;
+                    }
+                } else {
+                    state.enemyHp -= remainingDmg;
+                    remainingDmg = 0;
+                }
+            }
+
+            // Efek benturan & luka pada lawan
+            triggerAnim(document.getElementById('playerAvatarWrap'), 'anim-lunge-right', 420);
+            triggerAnim(document.getElementById('enemyCard'), 'anim-hurt', 420);
+            triggerAnim(document.getElementById('enemySlashOverlay'), 'anim-slash', 450);
+
+            const trailEl = document.getElementById('enemyHpTrail');
+            const newPct = Math.max(0, Math.min(100, (state.enemyHp / state.enemyMaxHp) * 100));
+            setTimeout(() => {
+                trailEl.style.width = `${newPct}%`;
+            }, 240);
+
+            updateHUD();
+
+            if (state.enemyHp <= 0 && state.enemyBarsRemaining === 0) {
+                setTimeout(() => {
+                    handleEnemyDefeated();
+                }, 480);
+                return true;
+            }
+
+            if (isUltimate && !barBroken) {
+                showTechniqueBanner(`⚡ JURUS PAMUNGKAS -${rawDamage}!`);
+            }
+            return false;
+        }
+
+        function handleBotCounterAttack(reasonText) {
+            if (state.isProcessingTurn) return;
+            state.isProcessingTurn = true;
+            clearInterval(state.timerInterval);
+            setChoicesEnabled(false);
+
+            state.combo = 0;
+            const realm = REALMS[state.realmIdx];
+            const baseBotDmg = state.isBossBattle
+                ? Math.round(realm.baseDamage * 0.95)
+                : Math.round(realm.baseDamage * 0.65);
+            const botDmg = Math.max(8, baseBotDmg + randInt(-2, 5));
+
+            state.playerHp = Math.max(0, state.playerHp - botDmg);
+            audio.playHurt();
+
+            showTechniqueBanner(`💥 ${state.currentEnemy.skill} (-${botDmg} HP)`);
+            showToast(reasonText);
+
+            triggerAnim(document.getElementById('enemyAvatarWrap'), 'anim-lunge-left', 420);
+            triggerAnim(document.getElementById('playerCard'), 'anim-hurt', 420);
+            triggerAnim(document.getElementById('playerSlashOverlay'), 'anim-slash', 450);
+            triggerHurtVignette();
+
+            const pTrail = document.getElementById('playerHpTrail');
+            const pPct = Math.max(0, Math.min(100, (state.playerHp / state.playerMaxHp) * 100));
+            setTimeout(() => {
+                pTrail.style.width = `${pPct}%`;
+            }, 240);
+
+            updateHUD();
+
+            if (state.playerHp <= 0) {
+                setTimeout(() => {
+                    finishGameOver();
+                }, 550);
+                return;
+            }
+
+            setTimeout(() => {
+                loadNextQuestion();
+            }, 650);
+        }
+
+        function submitAnswer(userAnswer) {
+            if (state.isProcessingTurn || !state.currentQuestion) return;
+            if (userAnswer === "" || Number.isNaN(Number(userAnswer))) return;
+
+            clearInterval(state.timerInterval);
+            state.isProcessingTurn = true;
+            setChoicesEnabled(false);
+
+            state.totalAnswered++;
+            const isCorrect = Math.abs(Number(userAnswer) - state.currentQuestion.answer) < 1e-6;
+
+            if (isCorrect) {
+                state.correctAnswered++;
+                state.combo++;
+                if (state.combo > state.maxCombo) state.maxCombo = state.combo;
+
+                const isCrit = state.combo >= 3;
+                const realm = REALMS[state.realmIdx];
+                const comboBonus = 1 + Math.min(0.6, (state.combo - 1) * 0.12);
+                const critMult = isCrit ? 1.35 : 1;
+                const dmg = Math.round(realm.baseDamage * comboBonus * critMult);
+
+                state.spiritEnergy = Math.min(100, state.spiritEnergy + (isCrit ? 22 : 16));
+                audio.playSlash(isCrit);
+
+                showTechniqueBanner(
+                    isCrit
+                        ? `🔥 TEBASAN KRITIKAL ${state.combo}x (-${dmg})!`
+                        : `⚔️ Tebasan Pedang Qi (-${dmg})`
+                );
+
+                const defeated = applyDamageToEnemy(dmg, false);
+                if (!defeated) {
+                    setTimeout(() => {
+                        loadNextQuestion();
+                    }, 520);
+                }
+            } else {
+                handleBotCounterAttack(`❌ Jawaban tepat: ${state.currentQuestion.answer}. Lawan menyerang!`);
+            }
+        }
+
+        function handleEnemyDefeated() {
+            state.defeatedCount++;
+            const qiGain = (state.isBossBattle ? 110 : 35) + (state.combo * 6);
+            state.qi += qiGain;
+            showToast(`🏆 ${state.currentEnemy.name} tumbang! +${qiGain} Qi`);
+
+            if (state.isBossBattle) {
+                state.stageInCycle = 1;
+
+                if (state.realmIdx < REALMS.length - 1) {
+                    state.realmIdx++;
+                    const nextRealm = REALMS[state.realmIdx];
+                    state.playerMaxHp = nextRealm.playerMaxHp;
+                    state.playerHp = state.playerMaxHp;
+                    document.getElementById('playerHpTrail').style.width = "100%";
+
+                    audio.playBreakthrough();
+                    document.getElementById('btNewRealmTitle').textContent = nextRealm.name;
+                    document.getElementById('btNewRealmDesc').textContent = `${nextRealm.desc} HP pulih penuh menjadi ${nextRealm.playerMaxHp}.`;
+                    document.getElementById('breakthroughModal').classList.remove('hidden');
+                    updateHUD();
+                    return;
+                } else {
+                    state.playerHp = Math.min(state.playerMaxHp, state.playerHp + Math.round(state.playerMaxHp * 0.5));
+                    audio.playBreakthrough();
+                    showTechniqueBanner("👑 Kaisar Langit Kalah! HP Pulih 50%!");
+                }
+            } else {
+                state.stageInCycle++;
+            }
+
+            spawnEnemy();
+            updateHUD();
+            loadNextQuestion();
+        }
+
+        function useHealSkill() {
+            if (state.isProcessingTurn || state.spiritEnergy < 40 || state.playerHp >= state.playerMaxHp) return;
+            state.spiritEnergy -= 40;
+            const healAmt = Math.round(state.playerMaxHp * 0.28);
+            state.playerHp = Math.min(state.playerMaxHp, state.playerHp + healAmt);
+            audio.playHeal();
+            showTechniqueBanner(`🌿 Pil Pemulih Qi (+${healAmt} HP)`);
+            document.getElementById('playerHpTrail').style.width = `${(state.playerHp / state.playerMaxHp) * 100}%`;
+            updateHUD();
+        }
+
+        function useUltimateSkill() {
+            if (state.isProcessingTurn || state.spiritEnergy < 75) return;
+            clearInterval(state.timerInterval);
+            state.isProcessingTurn = true;
+            setChoicesEnabled(false);
+
+            state.spiritEnergy -= 75;
+            const realm = REALMS[state.realmIdx];
+            const ultDmg = Math.round(realm.baseDamage * 2.15);
+            audio.playSlash(true);
+            showTechniqueBanner(`⚡ JURUS PAMUNGKAS LANGIT (-${ultDmg})!`);
+
+            const defeated = applyDamageToEnemy(ultDmg, true);
+            if (!defeated) {
+                setTimeout(() => {
+                    loadNextQuestion();
+                }, 620);
+            }
+        }
+
+        function finishGameOver() {
+            clearInterval(state.timerInterval);
+            audio.stopBGM();
+            document.body.classList.remove('boss-mode');
+
+            document.getElementById('battleScreen').classList.add('hidden');
+            document.getElementById('gameOverScreen').classList.remove('hidden');
+
+            const acc = state.totalAnswered > 0
+                ? Math.round((state.correctAnswered / state.totalAnswered) * 100)
+                : 0;
+
+            document.getElementById('gameOverSummary').textContent =
+                `${state.playerName} gugur di tingkat ${REALMS[state.realmIdx].name} setelah menumbangkan ${state.defeatedCount} lawan.`;
+            document.getElementById('statDefeated').textContent = state.defeatedCount;
+            document.getElementById('statAccuracy').textContent = `${acc}%`;
+            document.getElementById('statMaxCombo').textContent = `${state.maxCombo}x`;
+            document.getElementById('statTotalQi').textContent = state.qi;
+        }
+
+        function startGame() {
+            const rawName = document.getElementById('playerNameInput').value.trim();
+            state.playerName = rawName || RANDOM_HERO_NAMES[randInt(0, RANDOM_HERO_NAMES.length - 1)].trim();
+            state.realmIdx = parseInt(document.getElementById('startRealmSelect').value, 10) || 0;
+
+            const realm = REALMS[state.realmIdx];
+            state.stageInCycle = 1;
+            state.qi = 0;
+            state.playerMaxHp = realm.playerMaxHp;
+            state.playerHp = state.playerMaxHp;
+            state.combo = 0;
+            state.maxCombo = 0;
+            state.defeatedCount = 0;
+            state.totalAnswered = 0;
+            state.correctAnswered = 0;
+            state.spiritEnergy = 0;
+            state.lastBotIdx = -1;
+            state.isProcessingTurn = false;
+
+            document.getElementById('playerHpTrail').style.width = "100%";
+            document.getElementById('playerScarBadge').classList.add('hidden');
+            document.getElementById('startScreen').classList.add('hidden');
+            document.getElementById('gameOverScreen').classList.add('hidden');
+            document.getElementById('battleScreen').classList.remove('hidden');
+
+            audio.init();
+            spawnEnemy();
+            updateHUD();
+            loadNextQuestion();
+        }
+
+        function openRealmGuide() {
+            const container = document.getElementById('realmListContainer');
+            container.innerHTML = "";
+            REALMS.forEach((r, idx) => {
+                const row = document.createElement('div');
+                row.className = "p-3 rounded-2xl bg-slate-950/75 border border-amber-400/20";
+                row.innerHTML = `
+                    <div class="flex items-center justify-between font-bold text-amber-300 mb-0.5">
+                        <span>${idx + 1}. ${r.name}</span>
+                        <span class="font-mono text-[11px] text-emerald-300">HP ${r.playerMaxHp} • ${r.timeLimit}d</span>
+                    </div>
+                    <div class="text-stone-300/85">${r.desc}</div>
+                    <div class="text-[11px] text-rose-300/90 mt-1">Bos Tiap 5 Menang: ${r.boss.name} (${r.boss.hpPerBar} HP × 3 Bar)</div>
+                `;
+                container.appendChild(row);
+            });
+            document.getElementById('realmInfoModal').classList.remove('hidden');
+        }
+
+        /**
+         * 6. EVENT LISTENERS & KEYBOARD SHORTCUT
+         */
+        document.getElementById('btnStartGame').addEventListener('click', startGame);
+        document.getElementById('btnRetrySameRealm').addEventListener('click', startGame);
+        document.getElementById('btnBackToTitle').addEventListener('click', () => {
+            clearInterval(state.timerInterval);
+            audio.stopBGM();
+            document.body.classList.remove('boss-mode');
+            document.getElementById('gameOverScreen').classList.add('hidden');
+            document.getElementById('battleScreen').classList.add('hidden');
+            document.getElementById('startScreen').classList.remove('hidden');
+        });
+
+        document.getElementById('btnContinueBreakthrough').addEventListener('click', () => {
+            document.getElementById('breakthroughModal').classList.add('hidden');
+            loadNextQuestion();
+        });
+
+        document.getElementById('btnRealmGuide').addEventListener('click', openRealmGuide);
+        document.getElementById('btnCloseRealmInfo').addEventListener('click', () => {
+            document.getElementById('realmInfoModal').classList.add('hidden');
+        });
+
+        document.getElementById('btnToggleAudio').addEventListener('click', () => {
+            audio.toggleMute();
+        });
+
+        document.getElementById('btnHealSkill').addEventListener('click', useHealSkill);
+        document.getElementById('btnUltimateSkill').addEventListener('click', useUltimateSkill);
+
+        document.getElementById('manualAnswerForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const val = document.getElementById('manualAnswerInput').value.trim();
+            submitAnswer(val);
+        });
+
+        document.addEventListener('keydown', (e) => {
+            const battleVisible = !document.getElementById('battleScreen').classList.contains('hidden');
+            const btVisible = !document.getElementById('breakthroughModal').classList.contains('hidden');
+            if (!battleVisible || btVisible) return;
+
+            if (document.activeElement !== document.getElementById('manualAnswerInput')) {
+                if (['1', '2', '3', '4'].includes(e.key)) {
+                    const idx = parseInt(e.key, 10) - 1;
+                    const btns = document.querySelectorAll('#choicesGrid button');
+                    if (btns[idx] && !btns[idx].disabled) {
+                        btns[idx].click();
+                    }
+                } else if (e.key === 'h' || e.key === 'H') {
+                    useHealSkill();
+                } else if (e.key === 'u' || e.key === 'U') {
+                    useUltimateSkill();
+                }
+            }
+        });
+
+        // Inisialisasi partikel Qi awal
+        spawnQiParticles();
+    </script>
+</body>
+</html>
